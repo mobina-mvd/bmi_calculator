@@ -11,6 +11,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _heightController = TextEditingController();
   final TextEditingController _weightController = TextEditingController();
   double bmi = 0.00;
+  String result = '';
 
   void _calc() {
     FocusScope.of(context).unfocus();
@@ -19,6 +20,13 @@ class _HomeScreenState extends State<HomeScreen> {
       final height = double.parse(_heightController.text) / 100;
       final weight = double.parse(_weightController.text);
       bmi = weight / (height * height);
+      if (bmi > 25) {
+        result = '😟وزنت زیاد شده';
+      } else if (bmi >= 18.5 && bmi <= 25) {
+        result = '😀وزنت نرماله';
+      } else {
+        result = '☹️وزنت خیلی کمه';
+      }
       setState(() {});
     }
   }
@@ -32,6 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // MediaQuery.of(context).
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
@@ -59,10 +68,25 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: TextFormField(
                               controller: _heightController,
                               textAlign: TextAlign.center,
+
+                              validator: (value) {
+                                if (double.parse(value!) < 100) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('باید به سانتی متر بزنی'),
+                                    ),
+                                  );
+                                  return;
+                                }
+                                return null;
+                              },
                               cursorHeight: 32,
                               minLines: 1,
                               maxLines: 1,
-                              style: const TextStyle(fontSize: 32),
+                              style: TextStyle(
+                                fontSize: 32,
+                                color: Colors.yellow.shade200,
+                              ),
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                     decimal: true,
@@ -129,15 +153,31 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     ),
-
-                    Padding(
-                      padding: const EdgeInsets.all(32.0),
-                      child: Text(
-                        bmi.toStringAsFixed(2),
-                        style: const TextStyle(
-                          fontSize: 58,
-                          fontWeight: FontWeight.bold,
+                    if (bmi > 0)
+                      Padding(
+                        padding: const EdgeInsets.all(32.0),
+                        child: Text(
+                          bmi.toStringAsFixed(2),
+                          style: const TextStyle(
+                            fontSize: 58,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
+                      ),
+
+                    Slider(
+                      min: 0,
+                      max: 50,
+                      value: bmi,
+                      onChanged: (value) {},
+                      activeColor: Colors.yellow,
+                    ),
+                    Text(
+                      result,
+                      textDirection: TextDirection.rtl,
+                      style: const TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ],
@@ -149,27 +189,27 @@ class _HomeScreenState extends State<HomeScreen> {
                 _yellowContainer(
                   alignment: Alignment.centerRight,
                   width: 110,
-                  edge: RoundedEdge.left,
+                  roundedEdge: RoundedEdge.left,
                 ),
                 _yellowContainer(
                   alignment: Alignment.centerRight,
                   width: 70,
-                  edge: RoundedEdge.left,
+                  roundedEdge: RoundedEdge.left,
                 ),
                 _yellowContainer(
                   alignment: Alignment.centerRight,
                   width: 140,
-                  edge: RoundedEdge.left,
+                  roundedEdge: RoundedEdge.left,
                 ),
                 _yellowContainer(
                   alignment: Alignment.centerLeft,
                   width: 90,
-                  edge: RoundedEdge.right,
+                  roundedEdge: RoundedEdge.right,
                 ),
                 _yellowContainer(
                   alignment: Alignment.centerLeft,
                   width: 60,
-                  edge: RoundedEdge.right,
+                  roundedEdge: RoundedEdge.right,
                 ),
               ],
             ),
@@ -182,7 +222,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _yellowContainer({
     required double width,
     required Alignment alignment,
-    required RoundedEdge edge,
+    required RoundedEdge roundedEdge,
   }) {
     return Align(
       alignment: alignment,
@@ -192,7 +232,7 @@ class _HomeScreenState extends State<HomeScreen> {
         height: 30,
         decoration: BoxDecoration(
           color: Colors.yellow,
-          borderRadius: edge.radius,
+          borderRadius: roundedEdge.radius,
         ),
       ),
     );
